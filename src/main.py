@@ -9,14 +9,17 @@
 
 # Imports
 from vex import *
+from time import sleep
 
-# Vars
+# Vex Vars
 Brain=Brain()
-LeftFront = Motor()
-LeftMid = Motor()
-LeftRear = Motor()
+LeftFront = Motor(1)
+LeftMid = Motor(2)
+LeftRear = Motor(3)
 LeftDrive = MotorGroup(LeftFront, LeftMid, LeftRear)
-RightFront
+RightFront = Motor(11)
+RightMid = Motor(12)
+RightReaar = Motor(13)
 #Functions
 
 #Drive code
