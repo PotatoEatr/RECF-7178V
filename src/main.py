@@ -7,13 +7,17 @@
 #                                                                              #
 # ---------------------------------------------------------------------------- #
 
-# Library imports
+# Imports
 from vex import *
 
-# Brain should be defined by default
-brain=Brain()
+# Vars
+Brain=Brain()
+LeftFront = Motor()
+LeftMid = Motor()
+LeftRear = Motor()
+LeftDrive = MotorGroup(LeftFront, LeftMid, LeftRear)
+RightFront
+#Functions
 
-brain.screen.print("Hello V5")
-
-
+#Drive code
         
