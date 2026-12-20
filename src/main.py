@@ -52,8 +52,6 @@ def Input(): # Read controller joystick positions
         StickInput[i] = Axes[i-1].position()
     return VeloMath(StickInput)
 
-
-
 #Drive code
 while True:
     Input()
