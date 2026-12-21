@@ -13,7 +13,8 @@ from time import sleep
 
 # Core VEX Components
 Brain=Brain()
-Controller1 = Controller()
+Controller1 = Controller(PRIMARY)
+Controller2 = Controller(PARTNER)
 
 # Motors
 LeftFront = Motor(Ports.PORT1, False)
@@ -30,29 +31,45 @@ LeftDrive = MotorGroup(LeftFront, LeftMid, LeftRear)
 # Vars
 StickInput = {}
 Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axis4]
+Driver = ""
 
 #Functions
-def RightVelocity(Velocity): # Right drivetrain velocity
-    RightDrive.set_velocity(Velocity, PERCENT)
+def DriverSwitch(): # Switch between drivers
+    global Driver
+    if Controller1.buttonA.pressing():
+        Driver = "Saiji"
+    elif Controller1.buttonB.pressing():
+        Driver = "Liam"
 
-def LeftVelocity(Velocity): # Left drivetrain velocity
-    LeftDrive.set_velocity(Velocity, PERCENT)
+def RightDrivetrain(Volts): # Right drivetrain velocity
+    RightDrive.set_velocity(Volts, PERCENT)
 
-def Drive():
-    LeftDrive.spin(FORWARD)
-    RightDrive.spin(FORWARD)
-    sleep(0.01) 
-
-def VeloMath(stick_input): # Calculate left and right velocities from joystick positions
-    LeftVelocity(stick_input[1]  - stick_input[3])
-    RightVelocity(stick_input[1]  + stick_input[3])
+def LeftDrivetrain(Volts): # Left drivetrain velocity
+    LeftDrive.spin(FORWARD, Volts, VOLT)
 
 def Input(): # Read controller joystick positions
     for i in range(1,5):
-        StickInput[i] = Axes[i-1].position()
-    return VeloMath(StickInput)
+        if Axes[i-1].position() < 2.5 and Axes[i-1].position() > -2.5: # Deadzone
+            StickInput[i] = 0
+        else:
+            StickInput[i] = Axes[i-1].position()
+    return VoltageCurve(StickInput)
+
+def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
+    LeftPercent = (stick_input[3] + stick_input[1]) /100
+    RightPercent = (stick_input[3] - stick_input[1])/100
+    if Driver == "Saiji": # My personal curve for driving
+        # Mid-speed sensitivity
+        LeftCurve = 0.15 * LeftPercent + 0.45 * math.cbrt(LeftPercent) + 0.4 * (LeftPercent ** 9)
+        RightCurve = 0.15 * RightPercent + 0.45 * math.cbrt(RightPercent) + 0.4 * (RightPercent ** 9)
+    elif Driver == "Liam": # Liam's personal curve for driving
+        # Low-speed sensitivity
+        LeftCurve = 0.35 * LeftPercent + 0.65 * (LeftPercent ** 3) 
+        RightCurve = 0.35 * RightPercent + 0.65 * (RightPercent ** 3)
+    LeftDrivetrain(LeftCurve * 12)
+    RightDrivetrain(RightCurve * 12)
+
 
 #Drive code
 while True:
     Input()
-    Drive()
