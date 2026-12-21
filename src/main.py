@@ -7,14 +7,17 @@
 #                                                                              #
 # ---------------------------------------------------------------------------- #
 
+
 # Imports
 from vex import *
 from time import sleep
+
 
 # Core VEX Components
 Brain=Brain()
 Controller1 = Controller(PRIMARY)
 Controller2 = Controller(PARTNER)
+
 
 # Motors
 LeftFront = Motor(Ports.PORT1, False)
@@ -24,9 +27,11 @@ RightFront = Motor(Ports.PORT11, True)
 RightMid = Motor(Ports.PORT12, True)
 RightRear = Motor(Ports.PORT13, True)
 
+
 # Motor Groups
 LeftDrive = MotorGroup(LeftFront, LeftMid, LeftRear)
 RightDrive = MotorGroup(RightFront, RightMid, RightRear)
+
 
 # Motor Config
 LeftDrive.set_stopping(BRAKE)
@@ -35,11 +40,11 @@ LeftDrive.set_max_torque(100, PERCENT)
 RightDrive.set_max_torque(100, PERCENT)
 
 
-
 # Vars
 StickInput = {}
 Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axis4]
 Driver = ""
+
 
 #Functions
 def DriverSwitch(): # Switch between drivers
@@ -50,10 +55,10 @@ def DriverSwitch(): # Switch between drivers
         Driver = "Liam"
 
 def RightDrivetrain(Volts): # Right drivetrain velocity
-    RightDrive.set_velocity(Volts, PERCENT)
+    RightDrive.set_velocity(Volts, VOLT)
 
 def LeftDrivetrain(Volts): # Left drivetrain velocity
-    LeftDrive.spin(FORWARD, Volts, VOLT)
+    LeftDrive.set_velocity(Volts, VOLT)
 
 def Input(): # Read controller joystick positions
     for i in range(1,5):
@@ -74,6 +79,7 @@ def VoltageCurve(stick_input): # Calculate left and right percentages from joyst
         # Low-speed sensitivity
         LeftCurve = 0.35 * LeftPercent + 0.65 * (LeftPercent ** 3) 
         RightCurve = 0.35 * RightPercent + 0.65 * (RightPercent ** 3)
+    #Apply curves to drivetrain
     LeftDrivetrain(LeftCurve * 12)
     RightDrivetrain(RightCurve * 12)
 
