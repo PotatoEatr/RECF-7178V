@@ -44,7 +44,8 @@ RightDrive.set_max_torque(100, PERCENT)
 StickInput = {}
 Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axis4]
 Driver = ""
-
+Overdrive = False
+VoltageCurveMath = 0
 
 #Functions
 def DriverSwitch(): # Switch between drivers
@@ -54,9 +55,15 @@ def DriverSwitch(): # Switch between drivers
     elif Controller1.buttonB.pressing():
         Driver = "Liam"
 
-def DriveTrain(Volts): # Drivetrain velocity
-    LeftDrive.set_velocity(Volts, VOLT)
-    RightDrive.set_velocity(Volts, VOLT)
+def DriveConfig(Side,Volts): # Drivetrain velocity
+    if Overdrive == True:
+        Volts = Volts * 1.25
+    if Side == "Left": # assign left side voltage to left motors
+        LeftSpeed = Volts
+        LeftDrive.set_velocity(LeftSpeed, VOLT)
+    elif Side == "Right": # assign right side voltage to right motors
+        RightSpeed = Volts
+        RightDrive.set_velocity(RightSpeed, VOLT)
 
 def Input(): # Read controller joystick positions
     for i in range(1,5):
@@ -64,25 +71,38 @@ def Input(): # Read controller joystick positions
             StickInput[i] = 0
         else:
             StickInput[i] = Axes[i-1].position() #Save positions to dictionary
-    return VoltageCurve(StickInput)
+    VoltageCurve(StickInput)
 
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
-    LeftPercent = (stick_input[3] + stick_input[1]) /100
-    RightPercent = (stick_input[3] - stick_input[1])/100
-    if Driver == "Saiji": # My personal curve for driving
-        # Mid-speed sensitivity
-        DriveSpeedPercentage = 0.15 * LeftPercent + 0.45 * math.cbrt(LeftPercent) + 0.4 * (LeftPercent ** 9)
-    elif Driver == "Liam": # Liam's personal curve for driving
-        # Low-speed sensitivity
-        DriveSpeedPercentage = 0.35 * LeftPercent + 0.65 * (LeftPercent ** 3) 
-    #Apply curves to drivetrain
-    DriveTrain(DriveSpeedPercentage * 12)
+    LeftRawPercentage = (stick_input[1] + stick_input[3]/0.8) /100
+    RightRawPercentage  = (stick_input[1] - stick_input[3]/0.8)/100
+    # Apply voltage curve math based on driver
+    if Driver == "Saiji":
+        LeftDriveSpeedPercentage, RightDriveSpeedPercentage = SaijiCurveMath(LeftRawPercentage, RightRawPercentage)
+    elif Driver == "Liam": 
+        LeftDriveSpeedPercentage, RightDriveSpeedPercentage = LiamCurveMath(LeftRawPercentage, RightRawPercentage)
+        #Call function to apply voltage output to motors
+    DriveConfig("Left",LeftDriveSpeedPercentage * 12) # Multiply by 12 to convert percentage to volts
+    DriveConfig("Right",RightDriveSpeedPercentage * 12)
 
 def Drive(): # Drive function
     LeftDrive.spin(FORWARD)
     RightDrive.spin(FORWARD)
 
+def SaijiCurveMath(LeftPercent, RightPercent): # My personal voltage curve for driving
+    # Mid-speed sensitivity, capped at 10.8v
+    LeftDriveSpeedPercentage = (0.15 * LeftPercent + 0.45 * math.cbrt(LeftPercent) + 0.4 * (LeftPercent ** 9)) * 0.9 
+    RightDriveSpeedPercentage = (0.15 * RightPercent + 0.45 * math.cbrt(RightPercent) + 0.4 * (RightPercent ** 9)) * 0.9
+    return LeftDriveSpeedPercentage, RightDriveSpeedPercentage
+
+def LiamCurveMath(LeftPercent, RightPercent): # Liam's personal voltage curve for driving
+    # Low-speed sensitivity, capped at 9.6v
+    LeftDriveSpeedPercentage = (0.35 * LeftPercent + 0.65 * (LeftPercent ** 3)) * 0.8
+    RightDriveSpeedPercentage = (0.35 * RightPercent + 0.65 * (RightPercent ** 3)) * 0.8
+    return LeftDriveSpeedPercentage, RightDriveSpeedPercentage
+
 #Run the program
 while True:
     Input()
     Drive()
+    
