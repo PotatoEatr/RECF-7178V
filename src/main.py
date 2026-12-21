@@ -57,11 +57,11 @@ def DriverSwitch(): # Switch between drivers
 
 def DriveConfig(Side,Volts): # Drivetrain velocity
     if Overdrive == True:
-        Volts = Volts * 1.25
-    if Side == "Left": # assign left side voltage to left motors
+        Volts = 12 # Max out motor voltage if overdrive is enabled
+    if Side == "Left": 
         LeftSpeed = Volts
         LeftDrive.set_velocity(LeftSpeed, VOLT)
-    elif Side == "Right": # assign right side voltage to right motors
+    elif Side == "Right": 
         RightSpeed = Volts
         RightDrive.set_velocity(RightSpeed, VOLT)
 
@@ -74,8 +74,8 @@ def Input(): # Read controller joystick positions
     VoltageCurve(StickInput)
 
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
-    LeftRawPercentage = (stick_input[1] + stick_input[3]/0.8) /100
-    RightRawPercentage  = (stick_input[1] - stick_input[3]/0.8)/100
+    LeftRawPercentage = (stick_input[1] + stick_input[3]*0.8) /100 # Multiply by 0.8 to reduce turning sensitivity
+    RightRawPercentage  = (stick_input[1] - stick_input[3]*0.8)/100
     # Apply voltage curve math based on driver
     if Driver == "Saiji":
         LeftDriveSpeedPercentage, RightDriveSpeedPercentage = SaijiCurveMath(LeftRawPercentage, RightRawPercentage)
