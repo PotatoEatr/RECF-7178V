@@ -25,8 +25,16 @@ RightMid = Motor(Ports.PORT12, True)
 RightRear = Motor(Ports.PORT13, True)
 
 # Motor Groups
-RightDrive = MotorGroup(RightFront, RightMid, RightRear)
 LeftDrive = MotorGroup(LeftFront, LeftMid, LeftRear)
+RightDrive = MotorGroup(RightFront, RightMid, RightRear)
+
+# Motor Config
+LeftDrive.set_stopping(BRAKE)
+RightDrive.set_stopping(BRAKE)
+LeftDrive.set_max_torque(100, PERCENT)
+RightDrive.set_max_torque(100, PERCENT)
+
+
 
 # Vars
 StickInput = {}
