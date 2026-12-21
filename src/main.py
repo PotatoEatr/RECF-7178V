@@ -54,18 +54,16 @@ def DriverSwitch(): # Switch between drivers
     elif Controller1.buttonB.pressing():
         Driver = "Liam"
 
-def RightDrivetrain(Volts): # Right drivetrain velocity
-    RightDrive.set_velocity(Volts, VOLT)
-
-def LeftDrivetrain(Volts): # Left drivetrain velocity
+def DriveTrain(Volts): # Drivetrain velocity
     LeftDrive.set_velocity(Volts, VOLT)
+    RightDrive.set_velocity(Volts, VOLT)
 
 def Input(): # Read controller joystick positions
     for i in range(1,5):
         if Axes[i-1].position() < 2.5 and Axes[i-1].position() > -2.5: # Deadzone
             StickInput[i] = 0
         else:
-            StickInput[i] = Axes[i-1].position()
+            StickInput[i] = Axes[i-1].position() #Save positions to dictionary
     return VoltageCurve(StickInput)
 
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
@@ -73,17 +71,18 @@ def VoltageCurve(stick_input): # Calculate left and right percentages from joyst
     RightPercent = (stick_input[3] - stick_input[1])/100
     if Driver == "Saiji": # My personal curve for driving
         # Mid-speed sensitivity
-        LeftCurve = 0.15 * LeftPercent + 0.45 * math.cbrt(LeftPercent) + 0.4 * (LeftPercent ** 9)
-        RightCurve = 0.15 * RightPercent + 0.45 * math.cbrt(RightPercent) + 0.4 * (RightPercent ** 9)
+        DriveSpeedPercentage = 0.15 * LeftPercent + 0.45 * math.cbrt(LeftPercent) + 0.4 * (LeftPercent ** 9)
     elif Driver == "Liam": # Liam's personal curve for driving
         # Low-speed sensitivity
-        LeftCurve = 0.35 * LeftPercent + 0.65 * (LeftPercent ** 3) 
-        RightCurve = 0.35 * RightPercent + 0.65 * (RightPercent ** 3)
+        DriveSpeedPercentage = 0.35 * LeftPercent + 0.65 * (LeftPercent ** 3) 
     #Apply curves to drivetrain
-    LeftDrivetrain(LeftCurve * 12)
-    RightDrivetrain(RightCurve * 12)
+    DriveTrain(DriveSpeedPercentage * 12)
 
+def Drive(): # Drive function
+    LeftDrive.spin(FORWARD)
+    RightDrive.spin(FORWARD)
 
-#Drive code
+#Run the program
 while True:
     Input()
+    Drive()
