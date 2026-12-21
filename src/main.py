@@ -46,13 +46,15 @@ Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axi
 Driver = "Liam"
 Overdrive = False
 VoltageCurveMath = 0
+OverDrivePreviousState = False
 
 #Functions
 def OverdriveSwitch(): # Switch between overdrive and normal drive
-    global Overdrive
-    if Controller1.buttonX.pressing():
+    global Overdrive, OverDrivePreviousState
+    OverDriveState = Controller1.buttonX.pressing() # Check if button is being held
+    if OverDriveState == True and not OverDrivePreviousState == False:
         Overdrive = not Overdrive
-    sleep(0.2) # Misclick protection
+    OverDrivePreviousState = OverDriveState # Store the state of the button for the next loop iteration
 
 def DriverSwitch(): # Switch between drivers
     global Driver
