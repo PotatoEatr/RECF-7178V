@@ -43,11 +43,17 @@ RightDrive.set_max_torque(100, PERCENT)
 # Vars
 StickInput = {}
 Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axis4]
-Driver = ""
+Driver = "Liam"
 Overdrive = False
 VoltageCurveMath = 0
 
 #Functions
+def OverdriveSwitch(): # Switch between overdrive and normal drive
+    global Overdrive
+    if Controller1.buttonX.pressing():
+        Overdrive = not Overdrive
+    sleep(0.2) # Misclick protection
+
 def DriverSwitch(): # Switch between drivers
     global Driver
     if Controller1.buttonA.pressing():
@@ -56,8 +62,11 @@ def DriverSwitch(): # Switch between drivers
         Driver = "Liam"
 
 def DriveConfig(Side,Volts): # Drivetrain velocity
-    if Overdrive == True:
-        Volts = 12 # Max out motor voltage if overdrive is enabled
+    if Overdrive == True: # Max out motor voltage if overdrive is enabled
+        if Driver == "Saiji": 
+            Volts = Volts / 0.9 # Cancel out the 0.9 multiplier in the voltage curve math
+        elif Driver == "Liam":
+            Volts = Volts / 0.8 # Cancel out the 0.8 multiplier in the voltage curve math
     if Side == "Left": 
         LeftSpeed = Volts
         LeftDrive.set_velocity(LeftSpeed, VOLT)
@@ -71,7 +80,10 @@ def Input(): # Read controller joystick positions
             StickInput[i] = 0
         else:
             StickInput[i] = Axes[i-1].position() #Save positions to dictionary
-    VoltageCurve(StickInput)
+    #Call all event functions
+    VoltageCurve(StickInput) 
+    DriverSwitch() 
+    OverdriveSwitch()
 
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
     LeftRawPercentage = (stick_input[1] + stick_input[3]*0.8) /100 # Multiply by 0.8 to reduce turning sensitivity
