@@ -52,7 +52,7 @@ OverDrivePreviousState = False
 def OverdriveSwitch(): # Switch between overdrive and normal drive
     global Overdrive, OverDrivePreviousState
     OverDriveState = Controller1.buttonX.pressing() # Check if button is being held
-    if OverDriveState == True and not OverDrivePreviousState == False:
+    if OverDriveState and not OverDrivePreviousState: # If the button is being held and it wasn't being held in the last loop iteration
         Overdrive = not Overdrive
     OverDrivePreviousState = OverDriveState # Store the state of the button for the next loop iteration
 
@@ -83,9 +83,9 @@ def Input(): # Read controller joystick positions
         else:
             StickInput[i] = Axes[i-1].position() #Save positions to dictionary
     #Call all event functions
-    VoltageCurve(StickInput) 
     DriverSwitch() 
     OverdriveSwitch()
+    VoltageCurve(StickInput) # Call after DriverSwitch and OverDriveSwitch to update math faster
 
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
     LeftRawPercentage = (stick_input[1] + stick_input[3]*0.8) /100 # Multiply by 0.8 to reduce turning sensitivity
