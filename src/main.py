@@ -37,6 +37,8 @@ LeftDrive.set_stopping(BRAKE)
 RightDrive.set_stopping(BRAKE)
 LeftDrive.set_max_torque(100, PERCENT)
 RightDrive.set_max_torque(100, PERCENT)
+LeftDrive.set_velocity(100, PERCENT)
+RightDrive.set_velocity(100, PERCENT)
 
 
 # Vars
@@ -83,7 +85,7 @@ def Input(): # Read controller joystick positions
     #Call all event functions
     DriverSwitch() 
     OverdriveSwitch()
-    VoltageCurve(StickInput) # Call after DriverSwitch and OverDriveSwitch to update math faster
+    VoltageCurve(StickInput) # Call VoltageCurve after DriverSwitch and OverDriveSwitch to update math faster
 
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
     LeftRawPercentage = (stick_input[1] + stick_input[3]*0.8) /100 # Multiply by 0.8 to reduce turning sensitivity
@@ -121,4 +123,4 @@ def LiamCurveMath(LeftPercent, RightPercent): # Liam's personal voltage curve fo
 while True:
     Input()
     Drive()
-    wait(20, MSEC) # Wait to prevent infinite loop from running too fast
+    wait(10, MSEC) # Wait to prevent loop from running too fast
