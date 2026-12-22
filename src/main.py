@@ -28,17 +28,29 @@ RightRear = Motor(Ports.PORT13, True)
 
 
 # Motor Groups
-LeftDrive = MotorGroup(LeftFront, LeftMid, LeftRear)
-RightDrive = MotorGroup(RightFront, RightMid, RightRear)
+LeftDrive = {LeftFront, LeftMid, LeftRear}
+RightDrive = {RightFront, RightMid, RightRear}
 
 
 # Motor Config
-LeftDrive.set_stopping(BRAKE)
-RightDrive.set_stopping(BRAKE)
-LeftDrive.set_max_torque(100, PERCENT)
-RightDrive.set_max_torque(100, PERCENT)
-LeftDrive.set_velocity(100, PERCENT)
-RightDrive.set_velocity(100, PERCENT)
+LeftFront.set_stopping(BRAKE)
+LeftFront.set_max_torque(100, PERCENT)
+LeftFront.set_velocity(100, PERCENT)
+LeftMid.set_stopping(BRAKE)
+LeftMid.set_max_torque(100, PERCENT)
+LeftMid.set_velocity(100, PERCENT)
+LeftRear.set_stopping(BRAKE)
+LeftRear.set_max_torque(100, PERCENT)
+LeftRear.set_velocity(100, PERCENT)
+RightFront.set_stopping(BRAKE)
+RightFront.set_max_torque(100, PERCENT)
+RightFront.set_velocity(100, PERCENT)
+RightMid.set_stopping(BRAKE)
+RightMid.set_max_torque(100, PERCENT)
+RightMid.set_velocity(100, PERCENT)
+RightRear.set_stopping(BRAKE)
+RightRear.set_max_torque(100, PERCENT)
+RightRear.set_velocity(100, PERCENT)    
 
 
 # Vars
@@ -67,17 +79,17 @@ def DriverSwitch(): # Switch between drivers
         Driver = "Liam"
 
 def DriveConfig(Side,Volts): # Drivetrain velocity
-    if Overdrive == True: # Max out motor voltage if overdrive is enabled
+    if Overdrive: # Max out motor voltage if overdrive is enabled
         if Driver == "Saiji": 
             Volts = Volts / 0.9 # Cancel out the 0.9 multiplier in the voltage curve math
         elif Driver == "Liam":
             Volts = Volts / 0.8 # Cancel out the 0.8 multiplier in the voltage curve math
     if Side == "Left": 
-        LeftSpeed = Volts
-        LeftDrive.set_velocity(LeftSpeed, VOLT)
+        for motor in LeftDrive:
+            motor.spin(FORWARD, Volts, VOLT) #spin the left motors forward at the specified voltage
     elif Side == "Right": 
-        RightSpeed = Volts
-        RightDrive.set_velocity(RightSpeed, VOLT)
+        for motor in RightDrive:
+            motor.spin(FORWARD, Volts, VOLT) #spin the right motors forward at the specified voltage
 
 def Input(): # Read controller joystick positions
     for i in range(1,5):
@@ -110,10 +122,6 @@ def VoltageCurve(stick_input): # Calculate left and right percentages from joyst
     DriveConfig("Left",LeftCurrentPercentage * 12) # Multiply by 12 to convert percentage to volts
     DriveConfig("Right",RightCurrentPercentage * 12)
 
-def Drive(): # Drive function
-    LeftDrive.spin(FORWARD)
-    RightDrive.spin(FORWARD)
-
 def SaijiCurveFunction(LeftPercent, RightPercent): # My personal voltage curve for driving
     # Mid-speed sensitivity, capped at 10.8v
     LeftDriveSpeedPercentage = (0.15 * LeftPercent + 0.45 * math.cbrt(LeftPercent) + 0.4 * (LeftPercent ** 9)) * 0.9 
@@ -143,5 +151,4 @@ def AccelerationMultiplier(CurrentPercentage, GoalPercentage): # Apply the accel
 #Run the program
 while True:
     Input()
-    Drive()
     wait(10, MSEC) # Wait to prevent loop from running too fast
