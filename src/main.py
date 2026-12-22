@@ -47,6 +47,9 @@ Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axi
 Driver = "Liam"
 Overdrive = False
 OverDrivePreviousState = False
+LeftCurrentPercentage = 0
+RightCurrentPercentage = 0
+AccelerationRate = 12 # Maximum change in volts per second
 
 #Functions
 def OverdriveSwitch(): # Switch between overdrive and normal drive
@@ -88,6 +91,7 @@ def Input(): # Read controller joystick positions
     VoltageCurve(StickInput) # Call VoltageCurve after DriverSwitch and OverDriveSwitch to update math faster
 
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
+    global LeftCurrentPercentage, RightCurrentPercentage
     LeftRawPercentage = (stick_input[1] + stick_input[3]*0.8) /100 # Multiply by 0.8 to reduce turning sensitivity
     RightRawPercentage  = (stick_input[1] - stick_input[3]*0.8)/100
     # Normalize percentages to ensure they don't exceed 100%
@@ -96,29 +100,46 @@ def VoltageCurve(stick_input): # Calculate left and right percentages from joyst
     RightRawPercentage /= MaxInput
     # Apply voltage curve math based on driver
     if Driver == "Saiji":
-        LeftDriveSpeedPercentage, RightDriveSpeedPercentage = SaijiCurveMath(LeftRawPercentage, RightRawPercentage)
+        LeftDriveSpeedPercentage, RightDriveSpeedPercentage = SaijiCurveFunction(LeftRawPercentage, RightRawPercentage)
     elif Driver == "Liam": 
-        LeftDriveSpeedPercentage, RightDriveSpeedPercentage = LiamCurveMath(LeftRawPercentage, RightRawPercentage)
-        #Call function to apply voltage output to motors
-    DriveConfig("Left",LeftDriveSpeedPercentage * 12) # Multiply by 12 to convert percentage to volts
-    DriveConfig("Right",RightDriveSpeedPercentage * 12)
+        LeftDriveSpeedPercentage, RightDriveSpeedPercentage = LiamCurveFunction(LeftRawPercentage, RightRawPercentage)
+    # Call the function to apply the acceleration multiplier
+    LeftCurrentPercentage = AccelerationMultiplier(LeftCurrentPercentage,LeftDriveSpeedPercentage)
+    RightCurrentPercentage = AccelerationMultiplier(RightCurrentPercentage,RightDriveSpeedPercentage)
+    #Call function to apply voltage output to motors
+    DriveConfig("Left",LeftCurrentPercentage * 12) # Multiply by 12 to convert percentage to volts
+    DriveConfig("Right",RightCurrentPercentage * 12)
 
 def Drive(): # Drive function
     LeftDrive.spin(FORWARD)
     RightDrive.spin(FORWARD)
 
-def SaijiCurveMath(LeftPercent, RightPercent): # My personal voltage curve for driving
+def SaijiCurveFunction(LeftPercent, RightPercent): # My personal voltage curve for driving
     # Mid-speed sensitivity, capped at 10.8v
     LeftDriveSpeedPercentage = (0.15 * LeftPercent + 0.45 * math.cbrt(LeftPercent) + 0.4 * (LeftPercent ** 9)) * 0.9 
     RightDriveSpeedPercentage = (0.15 * RightPercent + 0.45 * math.cbrt(RightPercent) + 0.4 * (RightPercent ** 9)) * 0.9
     return LeftDriveSpeedPercentage, RightDriveSpeedPercentage
 
-def LiamCurveMath(LeftPercent, RightPercent): # Liam's personal voltage curve for driving
+def LiamCurveFunction(LeftPercent, RightPercent): # Liam's personal voltage curve for driving
     # Low-speed sensitivity, capped at 9.6v
     LeftDriveSpeedPercentage = (0.35 * LeftPercent + 0.65 * (LeftPercent ** 3)) * 0.8
     RightDriveSpeedPercentage = (0.35 * RightPercent + 0.65 * (RightPercent ** 3)) * 0.8
     return LeftDriveSpeedPercentage, RightDriveSpeedPercentage
 
+def AccelerationMultiplier(CurrentPercentage, GoalPercentage): # Apply the acceleration multiplier for the voltage curve math
+    if Overdrive:
+        return GoalPercentage # Skip acceleration multiplier if overdrive is enabled
+    MaxChange = AccelerationRate * 0.01/12 # Convert to voltage percentage per iteration
+    Difference = GoalPercentage - CurrentPercentage # Calculate the difference between the goal and current percentage
+    if abs(Difference) <= MaxChange: # Checks if the difference can be reached in one iteration
+        return GoalPercentage 
+    elif Difference > 0: # Check if it needs to accelerate or decelerate
+        return CurrentPercentage + MaxChange #Accelerate
+    elif Difference < 0:
+        return CurrentPercentage - MaxChange #Decelerate
+    else:
+        return CurrentPercentage # Voltage stays 0 at 0 input
+        
 #Run the program
 while True:
     Input()
