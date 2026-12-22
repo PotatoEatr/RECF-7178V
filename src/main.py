@@ -85,11 +85,11 @@ def DriveConfig(Side,Volts): # Drivetrain velocity
         elif Driver == "Liam":
             Volts = Volts / 0.8 # Cancel out the 0.8 multiplier in the voltage curve math
     if Side == "Left": 
-        for motor in LeftDrive:
-            motor.spin(FORWARD, Volts, VOLT) #spin the left motors forward at the specified voltage
+        for Motor in LeftDrive:
+            Motor.spin(FORWARD, Volts, VOLT) #spin the left motors at the specified voltage
     elif Side == "Right": 
-        for motor in RightDrive:
-            motor.spin(FORWARD, Volts, VOLT) #spin the right motors forward at the specified voltage
+        for Motor in RightDrive:
+            Motor.spin(FORWARD, Volts, VOLT) #spin the right motors at the specified voltage
 
 def Input(): # Read controller joystick positions
     for i in range(1,5):
