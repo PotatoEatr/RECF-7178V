@@ -10,8 +10,7 @@
 
 # Imports
 from vex import *
-from time import sleep
-
+import math
 
 # Core VEX Components
 Brain=Brain()
@@ -45,7 +44,6 @@ StickInput = {}
 Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axis4]
 Driver = "Liam"
 Overdrive = False
-VoltageCurveMath = 0
 OverDrivePreviousState = False
 
 #Functions
@@ -90,6 +88,10 @@ def Input(): # Read controller joystick positions
 def VoltageCurve(stick_input): # Calculate left and right percentages from joystick positions
     LeftRawPercentage = (stick_input[1] + stick_input[3]*0.8) /100 # Multiply by 0.8 to reduce turning sensitivity
     RightRawPercentage  = (stick_input[1] - stick_input[3]*0.8)/100
+    # Normalize percentages to ensure they don't exceed 100%
+    MaxInput = max(1, abs(LeftRawPercentage), abs(RightRawPercentage)) #Calculate the raw percentage
+    LeftRawPercentage /= MaxInput #Normalize the raw percentage to within the range of -1 to 1
+    RightRawPercentage /= MaxInput
     # Apply voltage curve math based on driver
     if Driver == "Saiji":
         LeftDriveSpeedPercentage, RightDriveSpeedPercentage = SaijiCurveMath(LeftRawPercentage, RightRawPercentage)
@@ -119,4 +121,4 @@ def LiamCurveMath(LeftPercent, RightPercent): # Liam's personal voltage curve fo
 while True:
     Input()
     Drive()
-    
+    wait(20, MSEC) # Wait to prevent infinite loop from running too fast
