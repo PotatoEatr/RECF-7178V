@@ -28,8 +28,8 @@ RightRear = Motor(Ports.PORT13, True)
 
 
 # Motor Groups
-LeftDrive = {LeftFront, LeftMid, LeftRear}
-RightDrive = {RightFront, RightMid, RightRear}
+LeftDrive = (LeftFront, LeftMid, LeftRear)
+RightDrive = (RightFront, RightMid, RightRear)
 
 
 # Motor Config
