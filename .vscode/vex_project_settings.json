@@ -4,8 +4,8 @@
 		"json": 2
 	},
 	"project": {
-		"name": "DriveCodev1",
-		"description": "",
+		"name": "Drive",
+		"description": "Main drive code for 7187V",
 		"creationDate": "12/15/2026, 11:55:02 PM",
 		"platform": "V5",
 		"language": "python",
