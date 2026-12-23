@@ -28,12 +28,12 @@ RightRear = Motor(Ports.PORT13, True)
 
 
 # Motor Groups
-LeftDrive = (LeftFront, LeftMid, LeftRear)
+LeftDrive = (LeftFront, LeftMid, LeftRear) # Manucally defined tuples for loops
 RightDrive = (RightFront, RightMid, RightRear)
 
 
 # Motor Config
-LeftFront.set_stopping(BRAKE)
+LeftFront.set_stopping(BRAKE) # Not Needed, just for peace of mind
 LeftFront.set_max_torque(100, PERCENT)
 LeftFront.set_velocity(100, PERCENT)
 LeftMid.set_stopping(BRAKE)
@@ -55,13 +55,14 @@ RightRear.set_velocity(100, PERCENT)
 
 # Vars
 StickInput = {}
-Axes = [Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axis4]
+Axes = (Controller1.axis1, Controller1.axis2, Controller1.axis3, Controller1.axis4)
 Driver = "Liam"
 Overdrive = False
 OverDrivePreviousState = False
 LeftCurrentPercentage = 0
 RightCurrentPercentage = 0
 AccelerationRate = 12 # Maximum change in volts per second
+DecelerationRate = 24 # Maximum change in volts per second
 
 #Functions
 def OverdriveSwitch(): # Switch between overdrive and normal drive
@@ -137,7 +138,10 @@ def LiamCurveFunction(LeftPercent, RightPercent): # Liam's personal voltage curv
 def AccelerationMultiplier(CurrentPercentage, GoalPercentage): # Apply the acceleration multiplier for the voltage curve math
     if Overdrive:
         return GoalPercentage # Skip acceleration multiplier if overdrive is enabled
-    MaxChange = AccelerationRate * 0.01/12 # Convert to voltage percentage per iteration
+    if GoalPercentage > CurrentPercentage: # Acceleration or deceleration rate
+        MaxChange = AccelerationRate * 0.01/12 # Convert to voltage percentage per iteration
+    elif GoalPercentage < CurrentPercentage:
+        MaxChange = DecelerationRate * 0.01/12 # Convert to voltage percentage per iteration
     Difference = GoalPercentage - CurrentPercentage # Calculate the difference between the goal and current percentage
     if abs(Difference) <= MaxChange: # Checks if the difference can be reached in one iteration
         return GoalPercentage 
