@@ -59,20 +59,13 @@ def OverdriveSwitch(): # Switch between overdrive and normal drive
     global Overdrive, OverDrivePreviousState, LeftCurrentPercentage, RightCurrentPercentage, Driver
     OverDriveState = Controller1.buttonDown.pressing() # Check if button is being held
     if OverDriveState and not OverDrivePreviousState: # If the button is being held and it wasn't being held in the last loop iteration
-        if not Overdrive: # Enabling overdrive
+        if Overdrive: # Disabling overdrive
             if Driver == "Saiji":
                 LeftCurrentPercentage /= 0.9 # Save current percentage to prevent mismatch speed quirks
                 RightCurrentPercentage /= 0.9 
             elif Driver == "Liam":
-                LeftCurrentPercentage /= 0.8 # Divide to rematch the voltage curve math to the actual speed
+                LeftCurrentPercentage /= 0.8 # Multiply to rematch the actual speed to the voltage curve math
                 RightCurrentPercentage /= 0.8
-        if Overdrive: # Disabling overdrive
-            if Driver == "Saiji":
-                LeftCurrentPercentage *= 0.9 # Save current percentage to prevent mismatch speed quirks
-                RightCurrentPercentage *= 0.9 
-            elif Driver == "Liam":
-                LeftCurrentPercentage *= 0.8 # Multiply to rematch the actual speed to the voltage curve math
-                RightCurrentPercentage *= 0.8
         Overdrive = not Overdrive
     OverDrivePreviousState = OverDriveState # Store the state of the button for the next loop iteration
 
